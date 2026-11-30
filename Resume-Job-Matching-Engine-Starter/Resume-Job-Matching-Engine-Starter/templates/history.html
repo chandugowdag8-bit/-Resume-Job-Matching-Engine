@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}History | TalentMatch AI{% endblock %}
+{% block heading %}Screening History{% endblock %}
+{% block content %}
+<div class="section-heading"><div><h2>Previous candidate comparisons</h2><p>Stored screening summaries on this device.</p></div><a class="primary-button" href="{{ url_for('index') }}">＋ New screening</a></div>
+{% if history %}<div class="history-list">{% for item in history %}<div class="history-row"><div class="history-file">▤</div><div class="history-info"><strong>{{ item.filename }}</strong><small>{{ item.job_title }} · {{ item.created_at }}</small></div><strong class="score">{{ "%.1f"|format(item.score) }}%</strong><a class="small-link" href="{{ url_for('export_csv', batch_id=item.batch_id) }}">CSV</a></div>{% endfor %}</div>{% else %}<div class="empty-state">No screening records available yet.</div>{% endif %}
+{% endblock %}

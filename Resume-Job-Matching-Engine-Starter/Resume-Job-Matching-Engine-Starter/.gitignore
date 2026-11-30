@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+screenings.db
+uploads/*
+!uploads/.gitkeep

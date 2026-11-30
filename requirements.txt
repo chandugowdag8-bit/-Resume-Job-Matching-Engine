@@ -1,0 +1,9 @@
+
+Flask
+scikit-learn
+nltk
+PyMuPDF
+python-docx
+numpy
+pandas
+spacy

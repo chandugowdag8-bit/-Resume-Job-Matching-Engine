@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Screening results | TalentMatch AI{% endblock %}
+{% block heading %}Screening Results{% endblock %}
+{% block content %}
+<div class="results-intro"><div><span class="step-chip">02 / RESULTS</span><h2>{{ job_title }}</h2><p>{{ results|length }} candidate resume(s) analyzed and ranked by text similarity.</p></div><a class="secondary-button" href="{{ url_for('export_csv', batch_id=batch_id) }}">↓ Export CSV</a></div>
+<div class="notice"><strong>Important:</strong> Match scores are decision-support signals based on text similarity. They are not probabilities of job performance and must not be used as automatic hiring or rejection decisions. Review each resume fairly.</div>
+<div class="candidate-list">
+{% for candidate in results %}
+<article class="candidate-card">
+  <div class="candidate-top"><div class="candidate-avatar">{{ loop.index }}</div><div class="candidate-name"><strong>{{ candidate.filename }}</strong><small>{% if loop.first %}Highest text similarity in this batch{% else %}Candidate resume{% endif %}</small></div><div class="match-score"><strong>{{ "%.1f"|format(candidate.score) }}%</strong><small>Text match</small></div></div>
+  <div class="score-track"><span style="width: {{ candidate.score }}%"></span></div>
+  <div class="skill-columns"><div><h4>✓ Matched job skills <span class="count">{{ candidate.matched_skills|length }}</span></h4><div class="tags">{% for skill in candidate.matched_skills %}<span class="tag good">{{ skill }}</span>{% else %}<span class="muted">No dictionary skills matched.</span>{% endfor %}</div></div>
+  <div><h4>＋ Skills not found <span class="count">{{ candidate.missing_skills|length }}</span></h4><div class="tags">{% for skill in candidate.missing_skills %}<span class="tag missing">{{ skill }}</span>{% else %}<span class="muted">No missing dictionary skills detected.</span>{% endfor %}</div></div></div>
+  <details><summary>View all detected skills</summary><div class="tags all-tags">{% for skill in candidate.candidate_skills %}<span class="tag">{{ skill }}</span>{% else %}<span class="muted">No known skills detected.</span>{% endfor %}</div></details>
+</article>
+{% endfor %}
+</div>
+<div class="results-actions"><a class="primary-button" href="{{ url_for('index') }}">＋ New screening</a><a class="text-link" href="{{ url_for('history') }}">View screening history →</a></div>
+{% endblock %}

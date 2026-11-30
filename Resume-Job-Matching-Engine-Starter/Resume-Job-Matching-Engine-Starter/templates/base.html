@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TalentMatch AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">T</span><span>TalentMatch<span class="brand-ai"> AI</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">▦ <span>Dashboard</span></a>
+      <a class="nav-link {% if request.endpoint == 'history' %}active{% endif %}" href="{{ url_for('history') }}">◷ <span>Screening history</span></a>
+      <div class="sidebar-bottom"><div class="avatar">CG</div><div><strong>Recruiter workspace</strong><small>Local demo account</small></div></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div><span class="eyebrow">AI-POWERED RECRUITMENT</span><h1>{% block heading %}Recruiter Dashboard{% endblock %}</h1></div><div class="top-pill"><span class="live-dot"></span> System ready</div></header>
+      <section class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </section>
+      <footer>TalentMatch AI <span>•</span> Resume Screening & Job Matching Engine <span>•</span> Recruiter makes all final decisions</footer>
+    </main>
+  </div>
+</body>
+</html>

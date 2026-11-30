@@ -1,0 +1,335 @@
+
+{% extends "base.html" %}
+
+{% block title %}Screening Results | TalentMatch AI{% endblock %}
+
+{% block heading %}Screening Results{% endblock %}
+
+{% block content %}
+
+<!-- RESULTS HEADER -->
+
+<div class="results-intro">
+
+    <div>
+        <span class="step-chip">02 / RESULTS</span>
+
+        <h2>{{ job_title }}</h2>
+
+        <p>
+            {{ results|length }} candidate resume(s) analyzed
+            and ranked by combined matching score.
+        </p>
+    </div>
+
+    <a class="secondary-button"
+       href="{{ url_for('export_csv', batch_id=batch_id) }}">
+        ↓ Export CSV
+    </a>
+
+</div>
+
+
+<!-- FAIRNESS NOTICE -->
+
+<div class="notice">
+
+    <strong>Important:</strong>
+
+    Combined match scores are experimental decision-support
+    signals calculated using required skill coverage and TF-IDF
+    text similarity.
+
+    They are not probabilities of job performance and must not
+    be used for automatic hiring or rejection decisions.
+
+    Recruiters must review every candidate fairly.
+
+</div>
+
+
+<!-- CANDIDATE RESULTS -->
+
+<div class="candidate-list">
+
+{% for candidate in results %}
+
+<article class="candidate-card">
+
+
+    <!-- CANDIDATE INFORMATION -->
+
+    <div class="candidate-top">
+
+        <div class="candidate-avatar">
+            {{ loop.index }}
+        </div>
+
+        <div class="candidate-name">
+
+            <strong>{{ candidate.filename }}</strong>
+
+            <small>
+                {% if loop.first %}
+                    Highest combined match score in this batch
+                {% else %}
+                    Candidate ranked by combined score
+                {% endif %}
+            </small>
+
+        </div>
+
+        <div class="match-score">
+
+            <strong>
+                {{ "%.1f"|format(candidate.score) }}%
+            </strong>
+
+            <small>Combined match score</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- OVERALL MATCH SCORE -->
+
+    <div class="score-track">
+
+        <progress
+            class="score-progress"
+            value="{{ candidate.score }}"
+            max="100">
+
+            {{ candidate.score }}%
+
+        </progress>
+
+    </div>
+
+
+    <!-- SCORE BREAKDOWN -->
+
+    <div class="score-breakdown">
+
+
+        <!-- SKILL COVERAGE -->
+
+        <div class="score-metric">
+
+            <div class="metric-heading">
+
+                <strong>Skill Coverage</strong>
+
+                <span>
+                    {{ "%.1f"|format(candidate.skill_match_score|default(0)) }}%
+                </span>
+
+            </div>
+
+            <div class="metric-track">
+
+                <progress
+                    class="metric-progress"
+                    value="{{ candidate.skill_match_score|default(0) }}"
+                    max="100">
+                </progress>
+
+            </div>
+
+            <small>Contribution weight: 70%</small>
+
+        </div>
+
+
+        <!-- TEXT SIMILARITY -->
+
+        <div class="score-metric">
+
+            <div class="metric-heading">
+
+                <strong>TF-IDF Text Similarity</strong>
+
+                <span>
+                    {{ "%.1f"|format(candidate.text_similarity_score|default(0)) }}%
+                </span>
+
+            </div>
+
+            <div class="metric-track">
+
+                <progress
+                    class="metric-progress"
+                    value="{{ candidate.text_similarity_score|default(0) }}"
+                    max="100">
+                </progress>
+
+            </div>
+
+            <small>Contribution weight: 30%</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- MATCHED AND MISSING SKILLS -->
+
+    <div class="skill-columns">
+
+
+        <!-- MATCHED SKILLS -->
+
+        <div>
+
+            <h4>
+
+                ✓ Matched Job Skills
+
+                <span class="count">
+                    {{ candidate.matched_skills|length }}
+                </span>
+
+            </h4>
+
+            <div class="tags">
+
+                {% for skill in candidate.matched_skills %}
+
+                    <span class="tag good">
+                        {{ skill }}
+                    </span>
+
+                {% else %}
+
+                    <span class="muted">
+                        No dictionary skills matched.
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- MISSING SKILLS -->
+
+        <div>
+
+            <h4>
+
+                ＋ Skills Not Found
+
+                <span class="count">
+                    {{ candidate.missing_skills|length }}
+                </span>
+
+            </h4>
+
+            <div class="tags">
+
+                {% for skill in candidate.missing_skills %}
+
+                    <span class="tag missing">
+                        {{ skill }}
+                    </span>
+
+                {% else %}
+
+                    <span class="muted">
+                        No missing dictionary skills detected.
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ALL DETECTED SKILLS -->
+
+    <details>
+
+        <summary>
+            View All Detected Candidate Skills
+        </summary>
+
+        <div class="tags all-tags">
+
+            {% for skill in candidate.candidate_skills %}
+
+                <span class="tag">
+                    {{ skill }}
+                </span>
+
+            {% else %}
+
+                <span class="muted">
+                    No known skills detected.
+                </span>
+
+            {% endfor %}
+
+        </div>
+
+    </details>
+
+
+    <!-- RECRUITER REVIEW -->
+
+    <div class="candidate-review-note">
+
+        <strong>Recruiter Review:</strong>
+
+        {{ candidate.review_note }}
+
+    </div>
+
+
+</article>
+
+{% else %}
+
+<!-- NO RESULTS -->
+
+<div class="candidate-card">
+
+    <h3>No candidates found</h3>
+
+    <p>
+        No resume results are available for this screening.
+        Please upload valid PDF or DOCX resumes and try again.
+    </p>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<!-- PAGE ACTIONS -->
+
+<div class="results-actions">
+
+    <a class="primary-button"
+       href="{{ url_for('index') }}">
+
+        ＋ New Screening
+
+    </a>
+
+    <a class="text-link"
+       href="{{ url_for('history') }}">
+
+        View Screening History →
+
+    </a>
+
+</div>
+
+{% endblock %}
