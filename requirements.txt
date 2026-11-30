@@ -7,3 +7,13 @@ python-docx
 numpy
 pandas
 spacy
+
+Flask
+scikit-learn
+nltk
+PyMuPDF
+python-docx
+numpy
+pandas
+spacy
+gunicorn
